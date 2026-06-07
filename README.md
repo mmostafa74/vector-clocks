@@ -1,4 +1,4 @@
-# Vector Clocks Demo
+# Vector Clocks
 
 A TypeScript example that demonstrates how vector clocks track causal relationships across replicas and identify concurrent updates.
 
