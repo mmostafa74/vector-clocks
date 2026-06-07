@@ -49,7 +49,7 @@ Instead of silently overwriting one value, the code marks the key as conflicted 
 Use `tsx` to run TypeScript directly:
 
 ```bash
-npm install -D tsx
+npm install
 npx tsx simulate.ts
 ```
 

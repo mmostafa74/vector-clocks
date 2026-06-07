@@ -1,7 +1,7 @@
 import { Replica } from "./replica";
 
-const a = new Replica<string>("A");
-const b = new Replica<string>("B");
+const a = new Replica<string>("A", "secret-A", { B: "secret-B" });
+const b = new Replica<string>("B", "secret-B", { A: "secret-A" });
 
 // Step 1: A writes
 a.put("name", "demo");
@@ -29,7 +29,24 @@ a.replicate("name", b);
 b.replicate("name", a);
 
 // Step 6: final states
-console.log("\n--- FINAL STATE ---");
+console.log("--- FINAL STATE ---");
 
 console.log("A:", a.get("name"));
 console.log("B:", b.get("name"));
+
+// --- Forgery demonstration ---
+// B attempts to forge a value that claims to be signed by A
+const aVersion = a.get("name");
+if (aVersion) {
+    const forgedValue = "evil";
+    const forgedSignature = b.generateSignature("name", forgedValue, aVersion.clock);
+    const forged = {
+        value: forgedValue,
+        clock: aVersion.clock.clone(),
+        signer: "A",
+        signature: forgedSignature,
+    };
+
+    console.log("B attempts to forge A's value — A should reject this:");
+    (a as any).receiveReplication("name", forged);
+}
